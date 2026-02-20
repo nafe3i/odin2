@@ -1,59 +1,138 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Odin - Plateforme de Gestion de Ressources
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Installation
 
-## About Laravel
+1. Clonez le projet
+2. Installez les dépendances :
+   ```bash
+   composer install
+   npm install
+   ```
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+3. Configurez le fichier `.env` :
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+4. Configurez votre base de données dans le fichier `.env` :
+   ```
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=odin
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+5. Lancez les migrations et les seeders :
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
 
-## Learning Laravel
+6. Démarrez le serveur de développement :
+   ```bash
+   php artisan serve
+   npm run dev
+   ```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Comptes de test
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Admin** : admin@odin.com / password
+- **Editor** : editor@odin.com / password  
+- **Viewer** : viewer@odin.com / password
 
-## Laravel Sponsors
+## Fonctionnalités implémentées
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Authentification et Sécurité
+- Inscription et connexion des utilisateurs
+- Middleware `CheckAccountStatus` pour bloquer les comptes désactivés
+- Système de rôles (admin, editor, viewer) avec permissions
+- Policies pour sécuriser les accès aux ressources
 
-### Premium Partners
+### Gestion des Ressources
+- CRUD complet pour les catégories (relations One-to-Many)
+- CRUD complet pour les liens avec validation avancée
+- Système de tags (relations Many-to-Many)
+- Partage de liens avec permissions (lire/éditer)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Fonctionnalités avancées
+- **Soft Deletes** : suppression logique avec restauration possible
+- **Favoris** : marquer un lien comme favori et filtrer les favoris
+- **Historique des actions** : traçabilité complète avec Events/Listeners
+- **Notifications** : email et notifications en base lors du partage/changement de permissions
+- **Form Requests** : validation personnalisée avec messages d'erreur français
+- **Recherche** : recherche par titre et URL avec filtrage
 
-## Contributing
+### Architecture et Qualité
+- Respect du principe SRP (Single Responsibility Principle)
+- Architecture MVC claire
+- Relations Eloquent optimisées
+- Code structuré et lisible
+- Transactions database pour la cohérence des données
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Structure de la base de données
 
-## Code of Conduct
+### Tables principales
+- `users` : utilisateurs avec authentification
+- `roles` : rôles (admin, editor, viewer)
+- `role_user` : relation many-to-many users/roles
+- `categories` : catégories pour organiser les liens
+- `links` : liens web avec soft deletes
+- `tags` : étiquettes pour les liens
+- `link_tag` : relation many-to-many liens/tags
+- `link_user` : partage de liens avec permissions
+- `favorites` : favoris des utilisateurs
+- `activity_logs` : historique des actions
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Routes principales
 
-## Security Vulnerabilities
+- `/` : redirection vers les liens
+- `/login` - `/register` : authentification
+- `/links` : gestion des liens (CRUD)
+- `/categories` : gestion des catégories
+- `/tags` : gestion des tags
+- `/favorites` : gestion des favoris
+- `/activity-logs` : historique (admin uniquement)
+- `/links/deleted` : corbeille (admin uniquement)
+- `/links/{id}/share` : partage de liens
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Permissions par rôle
 
-## License
+- **Admin** : accès total à toutes les fonctionnalités
+- **Editor** : CRUD sur ses propres ressources, partage de liens
+- **Viewer** : lecture uniquement des liens accessibles
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Validation
+
+Les formulaires utilisent des Form Requests avec :
+- Validation des URLs valides et uniques par utilisateur
+- Messages d'erreur personnalisés en français
+- Sécurisation contre les injections
+
+## Notifications
+
+- Email lors du partage d'un lien
+- Email lors du changement de permission
+- Notifications stockées en base de données
+
+## Déploiement
+
+Pour le déploiement sur serveur Linux :
+
+1. Configurez le serveur web (Apache/Nginx)
+2. Installez PHP 8.2+ et les extensions requises
+3. Configurez MySQL/MariaDB
+4. Déployez le code avec Git ou FTP
+5. Lancez `composer install --optimize-autoloader --no-dev`
+6. Configurez les variables d'environnement
+7. Lancez `php artisan migrate --force`
+8. Optimisez avec `php artisan config:cache` et `php artisan route:cache`
+9. Configurez les tâches cron pour Laravel Scheduler
+
+## Tests
+
+L'application est fonctionnelle et prête pour :
+- Live démo (5 min)
+- Présentation du code (10 min)
+- Session de Live Coding (10 min)
